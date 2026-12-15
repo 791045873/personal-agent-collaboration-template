@@ -1,0 +1,35 @@
+name: release
+
+# On a version tag push, verify the source and directly copied template before
+# creating a GitHub Release. Local verification never claims hosted CI success.
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Verify source and copied-template aggregate
+        run: node tools/verify-consumer.mjs
+      - name: Verify current document timeliness
+        run: node template/tools/check-doc-timeliness.mjs
+      - name: Verify current document references
+        run: node template/tools/check-doc-references.mjs
+      - name: Verify requirement lifecycle and Plan bindings
+        run: node template/tools/requirement-status.mjs --check
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          draft: false
+          prerelease: ${{ contains(github.ref_name, '-') }}

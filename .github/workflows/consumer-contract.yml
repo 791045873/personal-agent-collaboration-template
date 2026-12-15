@@ -1,0 +1,48 @@
+name: Consumer contract
+
+on:
+  push:
+    paths:
+      - 'AGENTS.md'
+      - 'README*.md'
+      - 'template/**'
+      - 'docs/context/**'
+      - 'docs/architecture/**'
+      - 'docs/requirements/**'
+      - 'docs/references/**'
+      - 'docs/index.md'
+      - 'docs/bugs/README.md'
+      - 'tools/*.mjs'
+      - '.github/workflows/consumer-contract.yml'
+      - '.github/workflows/release.yml'
+  pull_request:
+    paths:
+      - 'AGENTS.md'
+      - 'README*.md'
+      - 'template/**'
+      - 'docs/context/**'
+      - 'docs/architecture/**'
+      - 'docs/requirements/**'
+      - 'docs/references/**'
+      - 'docs/index.md'
+      - 'docs/bugs/README.md'
+      - 'tools/*.mjs'
+      - '.github/workflows/consumer-contract.yml'
+      - '.github/workflows/release.yml'
+
+jobs:
+  consumer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Source and copied-template aggregate
+        run: node tools/verify-consumer.mjs
+      - name: Current document timeliness
+        run: node template/tools/check-doc-timeliness.mjs
+      - name: Current document references
+        run: node template/tools/check-doc-references.mjs
+      - name: Requirement lifecycle and Plan bindings
+        run: node template/tools/requirement-status.mjs --check
